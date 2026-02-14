@@ -1,1 +1,102 @@
-<!DOCTYPE html>\n<html lang="es">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>Mini Juego San Valentín Arcade 90's</title>\n    <style>\n        body {\n            font-family: Arial, sans-serif;\n            background-color: #f7f7f7;\n            color: #333;\n            text-align: center;\n        }\n        h1 {\n            color: #c7316b;\n        }\n        button {\n            padding: 10px 20px;\n            margin: 10px;\n            background-color: #e78da6;\n            border: none;\n            border-radius: 5px;\n            color: white;\n            cursor: pointer;\n            font-size: 16px;\n            transition: background-color 0.3s;\n        }\n        button:hover {\n            background-color: #d14f82;\n        }\n    </style>\n</head>\n<body>\n    <h1>Bienvenido al Mini Juego de San Valentín</h1>\n    <p>¡Haz clic en el botón y descubre tu fortuna de San Valentín!</p>\n    <button id="fortuneButton">Obtener Fortuna</button>\n    <p id="fortuneResult"></p>\n    <script>\n        const fortunes = [\n            'Este San Valentín será muy especial.',\n            'El amor está en el aire, ¡disfrútalo!',\n            'Una sorpresa te espera hoy.',\n            'La amistad es el mejor regalo de todos.',\n            'Prepárate para una emocionante aventura.',\n            'Encuentra la belleza en lo simple.',\n            'Siempre cree en el amor. Para de preferir a la persona que te importa.'\n        ];\n        document.getElementById('fortuneButton').onclick = function() {\n            const randomIndex = Math.floor(Math.random() * fortunes.length);\n            const fortune = fortunes[randomIndex];\n            document.getElementById('fortuneResult').textContent = fortune;\n        };\n    <\/script>\n</body>\n</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcade Game</title>
+    <style>
+        body {
+            background-color: #111;
+            color: #fff;
+            font-family: 'Press Start 2P', cursive;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        canvas {
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 20px #00ff00;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let score = 0;
+        let lives = 3;
+        let particles = [];
+
+        function drawScore() {
+            ctx.fillStyle = '#fff';
+            ctx.font = '20px Arial';
+            ctx.fillText('Score: ' + score, 10, 20);
+        }
+
+        function drawLives() {
+            ctx.fillStyle = '#fff';
+            ctx.font = '20px Arial';
+            ctx.fillText('Lives: ' + lives, 680, 20);
+        }
+
+        function createParticle(x, y) {
+            particles.push({ x, y, alpha: 1 });
+        }
+
+        function updateParticles() {
+            particles = particles.filter(p => p.alpha > 0);
+            particles.forEach(p => {
+                p.alpha -= 0.02;
+                ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function gameLoop() {
+            // Clear the canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Update and draw particles
+            updateParticles();
+
+            // Draw score and lives
+            drawScore();
+            drawLives();
+
+            // Game logic here
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start the game
+        gameLoop();
+
+        // WebAudio effects
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const playSound = (buffer) => {
+            const source = audioContext.createBufferSource();
+            source.buffer = buffer;
+            source.connect(audioContext.destination);
+            source.start(0);
+        };
+
+        // Loading sound effects 
+        // Fetch your audio files and decode them here
+
+        window.addEventListener('keydown', (event) => {
+            if (event.key === ' ') {
+                // Example of triggering sound
+                // playSound(yourBuffer);
+                score += 10;
+                createParticle(Math.random() * canvas.width, Math.random() * canvas.height);
+            }
+        });
+    </script>
+</body>
+</html>
